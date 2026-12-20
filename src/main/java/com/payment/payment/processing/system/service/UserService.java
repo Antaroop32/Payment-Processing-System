@@ -1,7 +1,7 @@
 package com.payment.payment.processing.system.service;
 
 import com.payment.payment.processing.system.DTO.UserRegistrationRequest;
-import com.payment.payment.processing.system.DTO.UserRegistrationResponse;
+import com.payment.payment.processing.system.DTO.UserResponse;
 import com.payment.payment.processing.system.entity.User;
 import com.payment.payment.processing.system.enums.UserStatus;
 import com.payment.payment.processing.system.exception.DuplicateUserException;
@@ -11,6 +11,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.util.Optional;
+import java.util.UUID;
 
 @Slf4j
 @Service
@@ -24,7 +26,7 @@ public class UserService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    public UserRegistrationResponse createUser(UserRegistrationRequest request) {
+    public UserResponse createUser(UserRegistrationRequest request) {
 
         duplicateUser(request);
 
@@ -42,6 +44,11 @@ public class UserService {
         return mapToResponse(savedUser);
     }
 
+    public Optional<UserResponse> getUserById(UUID id) {
+        return userRepository.findById(id)
+                .map(this::mapToResponse);
+    }
+
     private void duplicateUser(UserRegistrationRequest request) {
 
         if (userRepository.existsByEmail(request.email()) || userRepository.existsByPhoneNumber(request.phoneNumber())) {
@@ -50,8 +57,8 @@ public class UserService {
         }
     }
 
-    private UserRegistrationResponse mapToResponse(User savedUser) {
-        return new UserRegistrationResponse(savedUser.getId(),
+    private UserResponse mapToResponse(User savedUser) {
+        return new UserResponse(savedUser.getId(),
                 savedUser.getFirstName(),
                 savedUser.getLastName(),
                 savedUser.getEmail(), savedUser.getPhoneNumber(), savedUser.getUserStatus());
